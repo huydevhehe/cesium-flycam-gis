@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Use correct character set. -->
+    <meta charset="utf-8" />
+    <!-- Tell IE to use the latest, best version. -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- Make the application on mobile take up the full browser screen and disable user scaling. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no"
+    />
+    <title>Hello World!</title>
+    <!-- Nạp thư viện CesiumJS -->
+    <script src="../Build/CesiumUnminified/Cesium.js"></script>
+    
+    <style>
+      @import url(../Build/CesiumUnminified/Widgets/widgets.css);
+      html,
+      body,
+      #cesiumContainer {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+    </style>
+    <!-- Nạp stylesheet giao diện bảng điều khiển nổi -->
+    <link rel="stylesheet" href="./css/style.css">
+  </head>
+  <body>
+    <!-- Quả địa cầu Cesium -->
+    <div id="cesiumContainer"></div>
+
+    <!-- Bảng điều khiển GIS nổi (Glassmorphism UI) -->
+    <div id="gisControlPanel">
+      <div class="panel-header">
+        <h3>BẢNG ĐIỀU KHIỂN GIS</h3>
+      </div>
+      <div class="panel-body">
+        
+        <!-- Chọn bản đồ nền (Base Map) -->
+        <div class="control-group">
+          <label class="group-title">Bản đồ nền</label>
+          <div class="select-wrapper">
+            <select id="baseMapSelect">
+              <option value="satellite">Ảnh Vệ tinh (Mặc định)</option>
+              <option value="street">Bản đồ đường phố (Raster)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bật tắt các lớp dữ liệu phủ -->
+        <div class="control-group">
+          <label class="group-title">Lớp dữ liệu</label>
+          
+          <div class="switch-item">
+            <span>Ảnh Flycam (Metashape)</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleFlycam" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="switch-item">
+            <span>Viền ranh giới (Khung đỏ)</span>
+            <label class="switch">
+              <input type="checkbox" id="toggleBoundary" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Các nút bấm đo đạc khoảng cách/diện tích -->
+        <div class="control-group">
+          <label class="group-title">Công cụ đo đạc</label>
+          <div class="measure-buttons">
+            <!-- Cột đo khoảng cách -->
+            <button id="btnDistance" class="btn-measure">
+              <!-- SVG Icon Thước kẻ đo đạc -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M19,19H5V5h14V19z M7,7h2v2H7V7z M7,11h4v2H7V11z M7,15h2v2H7V15z M15,7h2v10h-2V7z"/>
+              </svg>
+              <span>Đo khoảng cách</span>
+            </button>
+            
+            <!-- Cột đo diện tích -->
+            <button id="btnArea" class="btn-measure">
+              <!-- SVG Icon Hình đa giác Polygon -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17,2H7C4.79,2,3,3.79,3,6v12c0,2.21,1.79,4,4,4h10c2.21,0,4-1.79,4-4V6C21,3.79,19.21,2,17,2z M19,18c0,1.1-0.9,2-2,2H7 c-1.1,0-2-0.9-2-2V6c0-1.1,0.9-2,2-2h10c1.1,0,2,0.9,2,2V18z M12,6.5l5.5,4.12l-2.1,6.38H8.6l-2.1-6.38L12,6.5z"/>
+              </svg>
+              <span>Đo diện tích</span>
+            </button>
+
+            <!-- Nút xóa khoảng cách -->
+            <button id="btnClearDistance" class="btn-measure btn-clear" style="font-size: 11px; padding: 8px 4px;">
+              <span>Xóa khoảng cách</span>
+            </button>
+
+            <!-- Nút xóa diện tích -->
+            <button id="btnClearArea" class="btn-measure btn-clear" style="font-size: 11px; padding: 8px 4px;">
+              <span>Xóa diện tích</span>
+            </button>
+
+            <!-- Nút chốt đo bằng tay (Mặc định ẩn, hiện khi bắt đầu đo) -->
+            <button id="btnFinishMeasure" class="btn-measure" style="display: none; grid-column: span 2; background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399; margin-top: 6px; font-weight: bold; font-size: 13px; padding: 10px;">
+              <span>✓ Chốt hình (Hoàn thành đo)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thống kê thông tin ảnh flycam của sếp -->
+        <div class="control-group" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <label class="group-title">Thông tin ảnh flycam</label>
+          <div style="font-size: 12px; color: #9ca3af; line-height: 1.7; padding-left: 2px;">
+            <div style="margin-bottom: 4px;">• Tổng mảnh ghép: <strong style="color: #60a5fa;">1,132 ảnh (PNG)</strong></div>
+            <div style="margin-bottom: 4px;">• Diện tích bao phủ: <strong style="color: #60a5fa;">~2.25 ha (150m x 150m)</strong></div>
+            <div>• Độ phân giải (Zoom): <strong style="color: #60a5fa;">Cấp 12 - 23 (1.8cm/px)</strong></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Nạp các module logic Javascript -->
+    <script src="./js/MapManager.js"></script>
+    <script src="./js/MeasureTool.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
