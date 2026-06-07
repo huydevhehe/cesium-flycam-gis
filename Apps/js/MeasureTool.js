@@ -475,16 +475,8 @@ class MeasureTool {
         const now = Date.now();
         // Tự động nhận diện kích đúp siêu nhạy bằng khoảng cách thời gian (< 350ms)
         if (this.lastClickTime && (now - this.lastClickTime < 350)) {
-          // Loại bỏ điểm thừa được thêm bởi click trái thứ 1 của cú kích đúp
-          if (this.points.length > 0) {
-            this.points.pop();
-          }
-          // Loại bỏ chấm đỏ nháp được vẽ bởi click trái thứ 1 của cú kích đúp
-          const lastPt = this.activeEntities.pop();
-          if (lastPt) {
-            this.viewer.entities.remove(lastPt);
-          }
-          // Chốt hình khoảng cách
+          // Tính luôn điểm vừa click ở click 1 của cú đúp (không pop điểm click 1 nữa)
+          // Chốt hình khoảng cách ngay lập tức
           this.finishMeasurement();
           this.lastClickTime = now;
           return;
@@ -540,16 +532,8 @@ class MeasureTool {
         const now = Date.now();
         // Tự động nhận diện kích đúp siêu nhạy bằng khoảng cách thời gian (< 350ms)
         if (this.lastClickTime && (now - this.lastClickTime < 350)) {
-          // Loại bỏ điểm thừa được thêm bởi click trái thứ 1 của cú kích đúp
-          if (this.points.length > 0) {
-            this.points.pop();
-          }
-          // Loại bỏ chấm đỏ nháp được vẽ bởi click trái thứ 1 của cú kích đúp
-          const lastPt = this.activeEntities.pop();
-          if (lastPt) {
-            this.viewer.entities.remove(lastPt);
-          }
-          // Chốt hình diện tích
+          // Tính luôn điểm vừa click ở click 1 của cú đúp (không pop điểm click 1 nữa)
+          // Chốt hình diện tích ngay lập tức
           this.finishMeasurement();
           this.lastClickTime = now;
           return;
