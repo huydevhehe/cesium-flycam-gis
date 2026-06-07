@@ -34,6 +34,7 @@ viewer.camera.flyTo({
 // 2. Khởi tạo các module quản lý
 const mapManager = new MapManager(viewer, "../anh", flycamCoords);
 const measureTool = new MeasureTool(viewer);
+const elevationTool = new ElevationTool(viewer);
 
 // 3. Lắng nghe và kết nối các sự kiện tương tác trên Giao diện UI
 document.addEventListener("DOMContentLoaded", () => {
@@ -51,6 +52,14 @@ document.addEventListener("DOMContentLoaded", () => {
   if (toggleBoundary) {
     toggleBoundary.addEventListener("change", (e) => {
       mapManager.setBoundaryVisible(e.target.checked);
+    });
+  }
+
+  // Nút gạt: Bật/Tắt Điểm độ cao (DEM)
+  const toggleElevation = document.getElementById("toggleElevation");
+  if (toggleElevation) {
+    toggleElevation.addEventListener("change", (e) => {
+      elevationTool.setVisible(e.target.checked);
     });
   }
 

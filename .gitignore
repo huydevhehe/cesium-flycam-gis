@@ -42,3 +42,10 @@ yarn.lock
 
 # Used in the CLA checking GitHub workflow
 GoogleConfig.json
+
+# Custom ignores for DEM elevation points task
+*.tif
+/Apps/SampleData/b.tif
+/extract-dem.js
+/extract-dem-test.js
+
