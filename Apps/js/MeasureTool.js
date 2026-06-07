@@ -302,6 +302,9 @@ class MeasureTool {
     this.isDragging = false;
     this.draggedVertex = null; // Đỉnh đang bị kéo
 
+    // Tắt hành vi click đúp zoom mặc định của Cesium để không bị giật bản đồ khi chốt đo
+    this.viewer.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+
     this.initDragAndDrop();
   }
 
@@ -465,10 +468,29 @@ class MeasureTool {
     });
     this.activeEntities.push(dynamicLine);
 
-    // Đánh dấu click chuột
+    // Đánh dấu click chuột & tự nhận diện kích đúp để chốt hình
     this.handler.setInputAction((clickEvent) => {
       const cartesian = this.pickPosition(clickEvent.position);
       if (Cesium.defined(cartesian)) {
+        const now = Date.now();
+        // Tự động nhận diện kích đúp siêu nhạy bằng khoảng cách thời gian (< 350ms)
+        if (this.lastClickTime && (now - this.lastClickTime < 350)) {
+          // Loại bỏ điểm thừa được thêm bởi click trái thứ 1 của cú kích đúp
+          if (this.points.length > 0) {
+            this.points.pop();
+          }
+          // Loại bỏ chấm đỏ nháp được vẽ bởi click trái thứ 1 của cú kích đúp
+          const lastPt = this.activeEntities.pop();
+          if (lastPt) {
+            this.viewer.entities.remove(lastPt);
+          }
+          // Chốt hình khoảng cách
+          this.finishMeasurement();
+          this.lastClickTime = now;
+          return;
+        }
+
+        this.lastClickTime = now;
         this.points.push(cartesian);
 
         // Vẽ point nháp tròn đỏ
@@ -515,6 +537,25 @@ class MeasureTool {
     this.handler.setInputAction((clickEvent) => {
       const cartesian = this.pickPosition(clickEvent.position);
       if (Cesium.defined(cartesian)) {
+        const now = Date.now();
+        // Tự động nhận diện kích đúp siêu nhạy bằng khoảng cách thời gian (< 350ms)
+        if (this.lastClickTime && (now - this.lastClickTime < 350)) {
+          // Loại bỏ điểm thừa được thêm bởi click trái thứ 1 của cú kích đúp
+          if (this.points.length > 0) {
+            this.points.pop();
+          }
+          // Loại bỏ chấm đỏ nháp được vẽ bởi click trái thứ 1 của cú kích đúp
+          const lastPt = this.activeEntities.pop();
+          if (lastPt) {
+            this.viewer.entities.remove(lastPt);
+          }
+          // Chốt hình diện tích
+          this.finishMeasurement();
+          this.lastClickTime = now;
+          return;
+        }
+
+        this.lastClickTime = now;
         this.points.push(cartesian);
 
         // Chấm đỏ đỉnh nháp
