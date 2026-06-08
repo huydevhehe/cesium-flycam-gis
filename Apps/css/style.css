@@ -431,3 +431,75 @@
     padding: 14px;
   }
 }
+
+/* ==========================================================================
+   6. CSS cho Tree Menu Đa Dự Án (Multi-Project Tree Menu)
+   ========================================================================== */
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 280px; /* Hạn chế chiều cao để không tràn màn hình điện thoại */
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Tối giản scrollbar */
+.project-list::-webkit-scrollbar {
+  width: 4px;
+}
+.project-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+.project-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.project-group {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  flex-shrink: 0; /* Ngăn co chiều cao của project group trong flex container */
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s, color 0.2s;
+  font-weight: bold;
+  font-size: 13px;
+  color: #00D2FF; /* Màu xanh cyan sáng */
+}
+
+.project-header:hover {
+  background: rgba(0, 96, 255, 0.2);
+  color: #ffffff;
+}
+
+.project-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.project-header:hover .project-icon {
+  transform: scale(1.1);
+}
+
+.project-layers {
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+

@@ -1,47 +1,52 @@
 /**
- * Module quản lý hiển thị các điểm đo độ cao thật trích xuất từ DEM b.tif trên bản đồ CesiumJS
+ * Module quản lý hiển thị các điểm đo độ cao thực tế trích xuất từ DEM trên bản đồ CesiumJS cho nhiều dự án.
  * Tự động hiển thị/ẩn theo mức zoom và hiển thị popup bám theo marker khi click.
  */
 class ElevationTool {
   constructor(viewer) {
     this.viewer = viewer;
-    this.entities = [];
+    this.projects = {}; // Quản lý dữ liệu riêng biệt của từng dự án
     this.selectedEntity = null;
-    this.visible = false;
-    this.userVisible = true; // Trạng thái bật/tắt từ công tắc UI (mặc định là bật)
-    this.zoomThreshold = 1000; // Nâng ngưỡng hiển thị khi độ cao camera dưới 1000m
-    this.pointsData = [];
-    
+    this.zoomThreshold = 1000; // Ngưỡng hiển thị khi camera dưới 1000m
+    this.listenersSetup = false;
+
     // Khởi tạo các phần tử DOM của popup
     this.initPopupDOM();
-    
-    // Tải dữ liệu thật trích xuất từ file DEM b.tif
-    this.loadElevationData();
   }
 
   /**
-   * Tải dữ liệu độ cao từ file JSON thực tế
+   * Tải và nạp dữ liệu độ cao cho một dự án cụ thể
+   * @param {string} projKey Mã định danh dự án
+   * @param {string} jsonUrl Đường dẫn file JSON chứa các điểm cao độ
    */
-  async loadElevationData() {
+  async addProject(projKey, jsonUrl) {
     try {
-      // Đường dẫn đúng đến file nằm cùng thư mục con với HelloWorld.html
-      const response = await fetch("./SampleData/elevation_points.json");
+      const response = await fetch(jsonUrl);
       if (!response.ok) {
-        throw new Error("Không thể tải file elevation_points.json");
+        throw new Error(`Không thể tải file ${jsonUrl}`);
       }
-      this.pointsData = await response.json();
-      console.log(`Đã tải thành công ${this.pointsData.length} điểm độ cao thật vào bản đồ.`);
-      
-      // Tạo các thực thể (entities) trên bản đồ
-      this.createElevationEntities();
-      
-      // Thiết lập lắng nghe camera và click tương tác
-      this.setupListeners();
-      
-      // Cập nhật trạng thái hiển thị ban đầu
+      const pointsData = await response.json();
+      console.log(`Đã nạp thành công ${pointsData.length} điểm cao độ cho dự án: ${projKey}.`);
+
+      this.projects[projKey] = {
+        pointsData: pointsData,
+        entities: [],
+        userVisible: true // Mặc định bật hiển thị từ UI cho từng dự án
+      };
+
+      // Tạo các thực thể điểm (markers) trên bản đồ
+      this.createElevationEntities(projKey);
+
+      // Thiết lập lắng nghe camera và click (chỉ làm 1 lần duy nhất)
+      if (!this.listenersSetup) {
+        this.setupListeners();
+        this.listenersSetup = true;
+      }
+
+      // Cập nhật trạng thái hiển thị của các điểm đo
       this.updateVisibility();
     } catch (err) {
-      console.error("Lỗi khi nạp dữ liệu độ cao thật:", err);
+      console.error(`Lỗi khi nạp dữ liệu cao độ cho dự án ${projKey}:`, err);
     }
   }
 
@@ -54,7 +59,7 @@ class ElevationTool {
     const popupHtml = `
       <div id="elevationPopup" class="elevation-popup">
         <div class="popup-close" id="popupCloseBtn">&times;</div>
-        <div class="popup-title">Điểm đo độ cao (ID: <span id="popupPointId">-</span>)</div>
+        <div class="popup-title">Điểm độ cao (ID: <span id="popupPointId">-</span>)</div>
         <div class="popup-body">
           <div class="popup-row">
             <span class="popup-label">Cao độ:</span>
@@ -110,11 +115,11 @@ class ElevationTool {
     // Vẽ bong bóng ghim màu cam
     ctx.beginPath();
     ctx.arc(24, 18, 13, 0, 2 * Math.PI);
-    ctx.fillStyle = "#F05A28"; // Màu cam chuẩn giống ảnh mẫu
+    ctx.fillStyle = "#F05A28"; // Màu cam đặc trưng
     ctx.fill();
     
     // Vẽ mũi nhọn phía dưới bong bóng
-    ctx.shadowColor = "transparent"; // Tắt shadow để vẽ mũi nhọn sắc nét
+    ctx.shadowColor = "transparent";
     ctx.beginPath();
     ctx.moveTo(15, 25);
     ctx.lineTo(24, 39);
@@ -141,10 +146,14 @@ class ElevationTool {
   }
 
   /**
-   * Tạo các entity điểm đo độ cao thật trên bản đồ
+   * Tạo các entity điểm đo độ cao thực tế trên bản đồ cho một dự án cụ thể
+   * @param {string} projKey Mã định danh dự án
    */
-  createElevationEntities() {
-    this.pointsData.forEach(point => {
+  createElevationEntities(projKey) {
+    const proj = this.projects[projKey];
+    if (!proj) return;
+
+    proj.pointsData.forEach(point => {
       const position = Cesium.Cartesian3.fromDegrees(point.lon, point.lat, 0);
       const markerImage = this.createMarkerImage(point.id.toString());
       
@@ -155,10 +164,11 @@ class ElevationTool {
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
           width: 38,
           height: 38,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY // Đảm bảo marker luôn nổi trên địa hình/ảnh flycam
+          disableDepthTestDistance: Number.POSITIVE_INFINITY // Đảm bảo marker luôn nổi trên địa hình
         },
         properties: {
           isElevationPoint: true,
+          projKey: projKey,
           pointId: point.id,
           elevation: point.elevation,
           lon: point.lon,
@@ -167,7 +177,7 @@ class ElevationTool {
         show: false // Mặc định ẩn, sẽ được hiển thị khi chạy updateVisibility()
       });
       
-      this.entities.push(entity);
+      proj.entities.push(entity);
     });
   }
 
@@ -201,28 +211,40 @@ class ElevationTool {
   }
 
   /**
-   * Phương thức điều khiển bật/tắt lớp điểm độ cao từ nút gạt UI
+   * Phương thức điều khiển bật/tắt hiển thị lớp điểm độ cao của dự án cụ thể từ UI
+   * @param {string} projKey Mã định danh dự án
+   * @param {boolean} visible Trạng thái hiển thị
    */
-  setVisible(visible) {
-    this.userVisible = visible;
-    this.updateVisibility();
+  setVisible(projKey, visible) {
+    const proj = this.projects[projKey];
+    if (proj) {
+      proj.userVisible = visible;
+      this.updateVisibility();
+    }
   }
 
   /**
-   * Cập nhật trạng thái ẩn/hiện của các marker dựa trên độ cao camera (zoom) và công tắc UI
+   * Cập nhật trạng thái ẩn/hiện của tất cả các điểm đo dựa trên mức zoom camera và nút điều khiển UI
    */
   updateVisibility() {
     const cameraHeight = this.viewer.camera.positionCartographic.height;
     const isZoomIn = cameraHeight <= this.zoomThreshold;
-    const shouldShow = this.userVisible && isZoomIn;
     
-    if (shouldShow !== this.visible) {
-      this.visible = shouldShow;
-      this.entities.forEach(entity => {
-        entity.show = shouldShow;
-      });
+    for (const projKey in this.projects) {
+      const proj = this.projects[projKey];
+      const shouldShow = proj.userVisible && isZoomIn;
       
-      if (!shouldShow) {
+      proj.entities.forEach(entity => {
+        if (entity.show !== shouldShow) {
+          entity.show = shouldShow;
+        }
+      });
+    }
+
+    // Nếu điểm đang được chọn bị ẩn đi (do zoom out hoặc người dùng tắt lớp tương ứng), ẩn popup
+    if (this.selectedEntity) {
+      const isVisible = this.selectedEntity.show;
+      if (!isVisible) {
         this.hidePopup();
       }
     }
@@ -235,8 +257,9 @@ class ElevationTool {
     this.selectedEntity = entity;
     const props = entity.properties;
     
-    // Cập nhật thông tin lên popup HTML
-    document.getElementById("popupPointId").innerText = props.pointId.getValue();
+    // Định dạng ID điểm kèm theo mã dự án viết tắt
+    const cleanProjName = props.projKey.getValue().replace("Duong4KDC_", "").replace("_CCHaiThanh", "");
+    document.getElementById("popupPointId").innerText = `${props.pointId.getValue()} (${cleanProjName})`;
     document.getElementById("popupPointElevation").innerText = `${props.elevation.getValue().toFixed(2)} m`;
     
     const latDMS = this.decToDMS(props.lat.getValue(), true);
@@ -290,3 +313,6 @@ class ElevationTool {
     return `${degrees}° ${minutes}' ${seconds < 10 ? '0' : ''}${seconds}" ${direction}`;
   }
 }
+
+// Gán toàn cục để sử dụng trong app.js
+window.ElevationTool = ElevationTool;

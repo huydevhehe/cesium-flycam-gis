@@ -70,30 +70,95 @@
 
     <!-- Popup Menu Lớp dữ liệu (Bấm nút phễu để hiện/ẩn) -->
     <div class="gis-popup-menu" id="gisPopupMenu">
-      <!-- Group Ẩn/Hiện lớp dữ liệu -->
+      <!-- Group Ẩn/Hiện lớp dữ liệu theo từng dự án -->
       <div class="menu-section">
-        <label class="section-title">
-          <input type="checkbox" id="toggleAllLayers" checked>
-          <span>Ẩn/hiện các lớp dữ liệu</span>
-        </label>
-        <div class="menu-options" id="layerOptionsContainer">
-          <label class="menu-checkbox-item">
-            <input type="checkbox" id="toggleFlycam" checked>
-            <span class="custom-checkbox"></span>
-            <span>Ảnh Flycam (Lưới địa lý)</span>
-          </label>
-          <label class="menu-checkbox-item">
-            <input type="checkbox" id="toggleBoundary" checked>
-            <span class="custom-checkbox"></span>
-            <span>Viền ranh giới (Khung đỏ)</span>
-          </label>
-          <label class="menu-checkbox-item">
-            <input type="checkbox" id="toggleElevation" checked>
-            <span class="custom-checkbox"></span>
-            <span>Điểm độ cao (DEM)</span>
-          </label>
+        <label class="section-title-static">Dự án & Lớp dữ liệu</label>
+        <div class="project-list">
+          
+          <!-- DỰ ÁN 1: TruongTieuhoc-BTD -->
+          <div class="project-group">
+            <div class="project-header" data-project="TruongTieuhoc-BTD" title="Click để bay về dự án">
+              <svg class="project-icon" viewBox="0 0 24 24">
+                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
+              </svg>
+              <span>TruongTieuhoc-BTD</span>
+            </div>
+            <div class="project-layers">
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="flycam_TruongTieuhoc-BTD" checked>
+                <span class="custom-checkbox"></span>
+                <span>Ảnh Flycam</span>
+              </label>
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="boundary_TruongTieuhoc-BTD" checked>
+                <span class="custom-checkbox"></span>
+                <span>Viền ranh giới</span>
+              </label>
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="elevation_TruongTieuhoc-BTD" checked>
+                <span class="custom-checkbox"></span>
+                <span>Điểm độ cao</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- DỰ ÁN 2: Duong4KDC_ThangLong_VuonTre -->
+          <div class="project-group">
+            <div class="project-header" data-project="Duong4KDC_ThangLong_VuonTre" title="Click để bay về dự án">
+              <svg class="project-icon" viewBox="0 0 24 24">
+                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
+              </svg>
+              <span>Thăng Long - Vườn Trẻ</span>
+            </div>
+            <div class="project-layers">
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="flycam_Duong4KDC_ThangLong_VuonTre" checked>
+                <span class="custom-checkbox"></span>
+                <span>Ảnh Flycam</span>
+              </label>
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="boundary_Duong4KDC_ThangLong_VuonTre" checked>
+                <span class="custom-checkbox"></span>
+                <span>Viền ranh giới</span>
+              </label>
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="elevation_Duong4KDC_ThangLong_VuonTre" checked>
+                <span class="custom-checkbox"></span>
+                <span>Điểm độ cao</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- DỰ ÁN 3: NhaXuong_CCHaiThanh -->
+          <div class="project-group">
+            <div class="project-header" data-project="NhaXuong_CCHaiThanh" title="Click để bay về dự án">
+              <svg class="project-icon" viewBox="0 0 24 24">
+                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
+              </svg>
+              <span>Nhà xưởng Hải Thanh</span>
+            </div>
+            <div class="project-layers">
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="flycam_NhaXuong_CCHaiThanh" checked>
+                <span class="custom-checkbox"></span>
+                <span>Ảnh Flycam</span>
+              </label>
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="boundary_NhaXuong_CCHaiThanh" checked>
+                <span class="custom-checkbox"></span>
+                <span>Viền ranh giới</span>
+              </label>
+              <label class="menu-checkbox-item">
+                <input type="checkbox" id="elevation_NhaXuong_CCHaiThanh" checked>
+                <span class="custom-checkbox"></span>
+                <span>Điểm độ cao</span>
+              </label>
+            </div>
+          </div>
+
         </div>
       </div>
+
 
       <!-- Group Chọn bản đồ nền -->
       <div class="menu-section" style="margin-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 15px;">

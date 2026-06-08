@@ -1,40 +1,64 @@
-// Định nghĩa vùng giới hạn tọa độ của ảnh flycam (tính bằng độ - Degrees)
-const flycamCoords = [
-  106.61304217712639,  // minx (Tây)
-  10.757068974963989,  // miny (Nam)
-  106.61482632935883,  // maxx (Đông) - Cập nhật theo file TIF
-  10.758956070662487   // maxy (Bắc) - Cập nhật theo file TIF
-];
+// Cấu hình các dự án GIS trong hệ thống bản đồ
+const projectsConfig = {
+  "TruongTieuhoc-BTD": {
+    name: "TruongTieuhoc-BTD",
+    title: "Trường Tiểu học BTD",
+    flycamUrl: "../anh/TruongTieuhoc-BTD",
+    boundaryCoords: [106.6125058, 10.7567460, 106.6148263, 10.7589560],
+    elevationJson: "./SampleData/TruongTieuhoc-BTD_elevation.json"
+  },
+  "Duong4KDC_ThangLong_VuonTre": {
+    name: "Duong4KDC_ThangLong_VuonTre",
+    title: "Thăng Long - Vườn Trẻ",
+    flycamUrl: "../anh/Duong4KDC_ThangLong_VuonTre",
+    boundaryCoords: [106.6058338, 10.7545718, 106.6080528, 10.7567436],
+    elevationJson: "./SampleData/Duong4KDC_ThangLong_VuonTre_elevation.json"
+  },
+  "NhaXuong_CCHaiThanh": {
+    name: "NhaXuong_CCHaiThanh",
+    title: "Nhà xưởng Hải Thanh",
+    flycamUrl: "../anh/NhaXuong_CCHaiThanh",
+    boundaryCoords: [106.6023575, 10.7382527, 106.6058542, 10.7419499],
+    elevationJson: "./SampleData/NhaXuong_CCHaiThanh_elevation.json"
+  }
+};
 
 // 1. Khởi tạo đối tượng Cesium Viewer
 const viewer = new Cesium.Viewer("cesiumContainer", {
   baseLayerPicker: false,      // Tắt bộ chọn bản đồ gốc để tự thiết kế bộ chọn riêng
   geocoder: false,             // Tắt thanh tìm kiếm địa chỉ
   navigationHelpButton: false, // Tắt nút trợ giúp điều hướng
-  homeButton: false,           // Tắt nút Home quay lại vị trí mặc định toàn cầu
+  homeButton: false,           // Tắt nút Home
   sceneModePicker: false,      // Tắt nút chọn chế độ 2D/3D
-  timeline: false,             // Tắt dòng thời gian bên dưới
-  animation: false,            // Tắt đồng hồ quay bên trái
+  timeline: false,             // Tắt dòng thời gian
+  animation: false,            // Tắt đồng hồ quay
   infoBox: false,              // Tắt bảng hiển thị thông tin thực thể mặc định
-  selectionIndicator: false    // Tắt vòng tròn chỉ báo lựa chọn thực thể
+  selectionIndicator: false,   // Tắt vòng tròn chỉ báo lựa chọn thực thể
+  creditContainer: document.createElement("div") // Ẩn dòng chữ nguồn và logo Cesium mặc định
 });
 
-// Cho camera bay tới vị trí khu đất ngay lập tức khi load trang
-const rectangle = Cesium.Rectangle.fromDegrees(
-  flycamCoords[0],
-  flycamCoords[1],
-  flycamCoords[2],
-  flycamCoords[3]
+// Cho camera bay tới vị trí dự án đầu tiên (Trường Tiểu học BTD) khi load trang
+const defaultProject = projectsConfig["TruongTieuhoc-BTD"];
+const defaultRect = Cesium.Rectangle.fromDegrees(
+  defaultProject.boundaryCoords[0],
+  defaultProject.boundaryCoords[1],
+  defaultProject.boundaryCoords[2],
+  defaultProject.boundaryCoords[3]
 );
 viewer.camera.flyTo({
-  destination: rectangle,
-  duration: 3.0 // thời gian bay 3 giây
+  destination: defaultRect,
+  duration: 3.0
 });
 
-// 2. Khởi tạo các module quản lý
-const mapManager = new MapManager(viewer, "../anh", flycamCoords);
+// 2. Khởi tạo các module quản lý bản đồ
+const mapManager = new MapManager(viewer, projectsConfig);
 const measureTool = new MeasureTool(viewer);
 const elevationTool = new ElevationTool(viewer);
+
+// Nạp dữ liệu điểm độ cao thực tế (DEM) cho từng dự án
+for (const key in projectsConfig) {
+  elevationTool.addProject(key, projectsConfig[key].elevationJson);
+}
 
 // 3. Lắng nghe và kết nối các sự kiện tương tác trên Giao diện UI
 document.addEventListener("DOMContentLoaded", () => {
@@ -43,12 +67,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // XỬ LÝ THANH CÔNG CỤ BÊN TRÁI (LEFT TOOLBAR)
   // ==========================================
 
-  // Nút: Bay về vùng Flycam (Định vị)
+  // Nút: Bay về dự án mặc định (Định vị)
   const btnLocate = document.getElementById("btnLocate");
   if (btnLocate) {
     btnLocate.addEventListener("click", () => {
       viewer.camera.flyTo({
-        destination: rectangle,
+        destination: defaultRect,
         duration: 2.0
       });
     });
@@ -73,62 +97,39 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Checkbox Tổng: Bật/Tắt tất cả các lớp dữ liệu phủ
-  const toggleAllLayers = document.getElementById("toggleAllLayers");
-  const layerCheckboxes = [
-    document.getElementById("toggleFlycam"),
-    document.getElementById("toggleBoundary"),
-    document.getElementById("toggleElevation")
-  ];
-  
-  if (toggleAllLayers) {
-    toggleAllLayers.addEventListener("change", (e) => {
-      const isChecked = e.target.checked;
-      layerCheckboxes.forEach(cb => {
-        if (cb && cb.checked !== isChecked) {
-          cb.checked = isChecked;
-          // Kích hoạt sự kiện change thủ công cho từng checkbox con
-          cb.dispatchEvent(new Event("change"));
-        }
+  // Gắn sự kiện click vào tên dự án để bay camera (Fly To) về dự án đó
+  document.querySelectorAll(".project-header").forEach(header => {
+    header.addEventListener("click", () => {
+      const projKey = header.getAttribute("data-project");
+      mapManager.flyToProject(projKey);
+    });
+  });
+
+  // Lắng nghe sự kiện thay đổi của các checkbox cho từng dự án độc lập
+  for (const projKey in projectsConfig) {
+    // Checkbox Ảnh Flycam
+    const flycamCb = document.getElementById(`flycam_${projKey}`);
+    if (flycamCb) {
+      flycamCb.addEventListener("change", (e) => {
+        mapManager.setFlycamVisible(projKey, e.target.checked);
       });
-    });
-  }
+    }
 
-  // Checkbox Con: Bật/Tắt ảnh Flycam
-  const toggleFlycam = document.getElementById("toggleFlycam");
-  if (toggleFlycam) {
-    toggleFlycam.addEventListener("change", (e) => {
-      mapManager.setFlycamVisible(e.target.checked);
-      checkAllLayersState();
-    });
-  }
+    // Checkbox Viền ranh giới
+    const boundaryCb = document.getElementById(`boundary_${projKey}`);
+    if (boundaryCb) {
+      boundaryCb.addEventListener("change", (e) => {
+        mapManager.setBoundaryVisible(projKey, e.target.checked);
+      });
+    }
 
-  // Checkbox Con: Bật/Tắt viền ranh giới ảnh flycam
-  const toggleBoundary = document.getElementById("toggleBoundary");
-  if (toggleBoundary) {
-    toggleBoundary.addEventListener("change", (e) => {
-      mapManager.setBoundaryVisible(e.target.checked);
-      checkAllLayersState();
-    });
-  }
-
-  // Checkbox Con: Bật/Tắt Điểm độ cao (DEM)
-  const toggleElevation = document.getElementById("toggleElevation");
-  if (toggleElevation) {
-    toggleElevation.addEventListener("change", (e) => {
-      elevationTool.setVisible(e.target.checked);
-      checkAllLayersState();
-    });
-  }
-
-  // Hàm tự động cập nhật trạng thái của checkbox Tổng dựa trên các checkbox con
-  function checkAllLayersState() {
-    if (!toggleAllLayers) return;
-    const allChecked = layerCheckboxes.every(cb => cb && cb.checked);
-    const someChecked = layerCheckboxes.some(cb => cb && cb.checked);
-    
-    toggleAllLayers.checked = allChecked;
-    toggleAllLayers.indeterminate = someChecked && !allChecked;
+    // Checkbox Điểm độ cao (DEM)
+    const elevationCb = document.getElementById(`elevation_${projKey}`);
+    if (elevationCb) {
+      elevationCb.addEventListener("change", (e) => {
+        elevationTool.setVisible(projKey, e.target.checked);
+      });
+    }
   }
 
   // Radio Buttons: Thay đổi bản đồ nền (Vệ tinh / Đường phố)
@@ -140,6 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
 
   // ==========================================
   // XỬ LÝ THANH CÔNG CỤ BÊN PHẢI (RIGHT TOOLBAR)
