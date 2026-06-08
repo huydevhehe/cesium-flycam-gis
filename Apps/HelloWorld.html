@@ -39,8 +39,13 @@
         margin: 0;
         padding: 0;
         overflow: hidden;
+        font-family: 'Inter', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
     </style>
+    <!-- Nhúng Google Fonts hỗ trợ tiếng Việt cực đẹp (Inter & Be Vietnam Pro) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Nạp stylesheet giao diện bảng điều khiển nổi -->
     <link rel="stylesheet" href="./css/style.css">
   </head>
@@ -76,12 +81,19 @@
         <div class="project-list">
           
           <!-- DỰ ÁN 1: TruongTieuhoc-BTD -->
-          <div class="project-group">
-            <div class="project-header" data-project="TruongTieuhoc-BTD" title="Click để bay về dự án">
-              <svg class="project-icon" viewBox="0 0 24 24">
-                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
-              </svg>
-              <span>TruongTieuhoc-BTD</span>
+          <div class="project-group collapsed">
+            <div class="project-header">
+              <div class="project-info-click" data-project="TruongTieuhoc-BTD" title="Click để bay về dự án">
+                <svg class="project-icon" viewBox="0 0 24 24">
+                  <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
+                </svg>
+                <span>Trường Tiểu học BTD</span>
+              </div>
+              <div class="project-toggle-btn" title="Đóng/Mở lớp dữ liệu">
+                <svg class="arrow-icon" viewBox="0 0 24 24">
+                  <path d="M7 10l5 5 5-5z"/>
+                </svg>
+              </div>
             </div>
             <div class="project-layers">
               <label class="menu-checkbox-item">
@@ -103,12 +115,19 @@
           </div>
 
           <!-- DỰ ÁN 2: Duong4KDC_ThangLong_VuonTre -->
-          <div class="project-group">
-            <div class="project-header" data-project="Duong4KDC_ThangLong_VuonTre" title="Click để bay về dự án">
-              <svg class="project-icon" viewBox="0 0 24 24">
-                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
-              </svg>
-              <span>Thăng Long - Vườn Trẻ</span>
+          <div class="project-group collapsed">
+            <div class="project-header">
+              <div class="project-info-click" data-project="Duong4KDC_ThangLong_VuonTre" title="Click để bay về dự án">
+                <svg class="project-icon" viewBox="0 0 24 24">
+                  <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
+                </svg>
+                <span>Thăng Long - Vườn Tre</span>
+              </div>
+              <div class="project-toggle-btn" title="Đóng/Mở lớp dữ liệu">
+                <svg class="arrow-icon" viewBox="0 0 24 24">
+                  <path d="M7 10l5 5 5-5z"/>
+                </svg>
+              </div>
             </div>
             <div class="project-layers">
               <label class="menu-checkbox-item">
@@ -130,12 +149,19 @@
           </div>
 
           <!-- DỰ ÁN 3: NhaXuong_CCHaiThanh -->
-          <div class="project-group">
-            <div class="project-header" data-project="NhaXuong_CCHaiThanh" title="Click để bay về dự án">
-              <svg class="project-icon" viewBox="0 0 24 24">
-                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
-              </svg>
-              <span>Nhà xưởng Hải Thanh</span>
+          <div class="project-group collapsed">
+            <div class="project-header">
+              <div class="project-info-click" data-project="NhaXuong_CCHaiThanh" title="Click để bay về dự án">
+                <svg class="project-icon" viewBox="0 0 24 24">
+                  <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99z"/>
+                </svg>
+                <span>Nhà xưởng Hải Thanh</span>
+              </div>
+              <div class="project-toggle-btn" title="Đóng/Mở lớp dữ liệu">
+                <svg class="arrow-icon" viewBox="0 0 24 24">
+                  <path d="M7 10l5 5 5-5z"/>
+                </svg>
+              </div>
             </div>
             <div class="project-layers">
               <label class="menu-checkbox-item">

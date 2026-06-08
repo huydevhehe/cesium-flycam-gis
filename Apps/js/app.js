@@ -98,10 +98,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Gắn sự kiện click vào tên dự án để bay camera (Fly To) về dự án đó
-  document.querySelectorAll(".project-header").forEach(header => {
-    header.addEventListener("click", () => {
-      const projKey = header.getAttribute("data-project");
+  document.querySelectorAll(".project-info-click").forEach(infoDiv => {
+    infoDiv.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const projKey = infoDiv.getAttribute("data-project");
       mapManager.flyToProject(projKey);
+    });
+  });
+
+  // Gắn sự kiện click vào nút mũi tên tam giác để đóng/mở (toggle) danh sách lớp dữ liệu con
+  document.querySelectorAll(".project-toggle-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const group = btn.closest(".project-group");
+      if (group) {
+        group.classList.toggle("collapsed");
+      }
     });
   });
 
